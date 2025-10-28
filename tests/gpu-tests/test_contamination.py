@@ -30,8 +30,6 @@ def test_check_contamination():
     model_type = os.getenv("NEMO_SKILLS_TEST_MODEL_TYPE")
     if not model_type:
         pytest.skip("Define NEMO_SKILLS_TEST_MODEL_TYPE to run this test")
-    if model_type != "llama":
-        pytest.skip("Only running this test for llama models")
 
     output_dir = f"/tmp/nemo-skills-tests/{model_type}/contamination"
 
@@ -51,22 +49,25 @@ def test_check_contamination():
     run_cmd(
         cluster="test-local",
         config_dir=Path(__file__).absolute().parent,
-        container="nemo-rl",
+        container="nemo-skills",
         num_gpus=1,
         ctx=wrap_arguments(cmd),
+        expname="contamination-retrieve",
+        installation_command="pip install sentence-transformers",
     )
 
     generate(
-        ctx=wrap_arguments(""),
+        ctx=wrap_arguments("++inference.tokens_to_generate=2048 "),
         cluster="test-local",
         config_dir=Path(__file__).absolute().parent,
         generation_type="check_contamination",
         input_file=f"{output_dir}/math-contamination-retrieved.jsonl",
         output_dir=output_dir,
         model=model_path,
-        server_type="trtllm",
-        server_args="--backend pytorch",
+        server_type="vllm",
+        server_args="--enforce-eager --max-model-len 8192",
         server_gpus=1,
+        run_after="contamination-retrieve",
     )
 
     output_file = f"{output_dir}/output.jsonl"
@@ -79,5 +80,5 @@ def test_check_contamination():
         data = json.loads(line)
         assert "contaminated" in data
         num_contaminated += data["contaminated"]
-    # gt answer is 4, but llama judges more problems as contaminated
+    # gt answer is 4, but this allows for some variation
     assert 3 <= num_contaminated < 10
