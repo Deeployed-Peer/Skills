@@ -41,10 +41,11 @@ def test_vllm_generate_greedy():
         f"ns generate "
         f"    --cluster test-local --config_dir {Path(__file__).absolute().parent} "
         f"    --model {model_path} "
-        f"    --server_type vllm "
         f"    --output_dir {output_dir} "
+        f"    --server_type vllm "
         f"    --server_gpus 1 "
         f"    --server_nodes 1 "
+        f"    --server_args '--enforce-eager' "
         f"    --input_file=/nemo_run/code/nemo_skills/dataset/gsm8k/test.jsonl "
         f"    ++prompt_config=generic/math "
         f"    ++max_samples=10 "
@@ -79,10 +80,11 @@ def test_vllm_generate_greedy_chunked():
         f"ns generate "
         f"    --cluster test-local --config_dir {Path(__file__).absolute().parent} "
         f"    --model {model_path} "
-        f"    --server_type vllm "
         f"    --output_dir {output_dir} "
+        f"    --server_type vllm "
         f"    --server_gpus 1 "
         f"    --server_nodes 1 "
+        f"    --server_args '--enforce-eager' "
         f"    --num_chunks 2 "
         f"    --input_file=/nemo_run/code/nemo_skills/dataset/gsm8k/test.jsonl "
         f"    ++prompt_config=generic/math "
@@ -110,8 +112,6 @@ def test_vllm_generate_seeds():
     model_type = os.getenv("NEMO_SKILLS_TEST_MODEL_TYPE")
     if not model_type:
         pytest.skip("Define NEMO_SKILLS_TEST_MODEL_TYPE to run this test")
-    if model_type != "llama":
-        pytest.skip("Only running this test for llama models")
 
     output_dir = f"/tmp/nemo-skills-tests/{model_type}/vllm-generate-seeds/generation"
     docker_rm([output_dir])
@@ -125,6 +125,7 @@ def test_vllm_generate_seeds():
         f"    --output_dir {output_dir} "
         f"    --server_gpus 1 "
         f"    --server_nodes 1 "
+        f"    --server_args '--enforce-eager' "
         f"    --num_random_seeds {num_seeds} "
         f"    --eval_args='++eval_type=math' "
         f"    --with_sandbox "

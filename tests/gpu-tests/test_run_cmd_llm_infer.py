@@ -56,8 +56,10 @@ def test_run_cmd_llm_infer():
             f"--server_type {server_type} "
             f"--server_gpus 1 "
             f"--server_nodes 1 "
+            f"--server_args '--enforce-eager' "
             f"--command '{command}'"
         )
+
         subprocess.run(cmd, shell=True, check=True)
 
         jsonl_file = Path(output_dir) / "output.txt"
